@@ -1,0 +1,30 @@
+FROM python:3.13-alpine
+
+WORKDIR /app
+
+RUN apk update && \
+    apk add --no-cache \
+        gcc \
+        python3-dev \
+        musl-dev \
+        libffi-dev \
+        openssl-dev \
+        pkgconf \
+        mariadb-dev \
+        mariadb-connector-c \
+        mariadb-connector-c-dev
+
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONFAULTHANDLER=1
+
+EXPOSE 8000
+
+CMD ["python3", "prjLiherfashion/manage.py", "runserver", "0.0.0.0:8000"]

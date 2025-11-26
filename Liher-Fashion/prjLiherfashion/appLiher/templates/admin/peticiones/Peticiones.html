@@ -1,0 +1,303 @@
+{% extends 'admin/includes/base_admin.html' %}
+{% load static %}
+
+{% block title %}Peticiones{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/secciones_admin.css' %}">
+{% endblock %}
+
+{% block header_title %}PETICIONES{% endblock %}
+
+{% block main_content %}
+<div class="container">
+
+    <!-- Estadísticas -->
+    <div class="stats">
+        <div class="stat-item stat-total" onclick="filterByStatus('Pendiente')" style="cursor: pointer;">
+            <div class="stat-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number" id="stat-pendientes">15</div>
+                <div class="stat-label">Peticiones Pendientes</div>
+            </div>
+        </div>
+
+        <div class="stat-item inventory-value" onclick="filterByStatus('En revisión')" style="cursor: pointer;">
+            <div class="stat-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <circle cx="12" cy="13" r="2"></circle>
+                </svg>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number" id="stat-revision">47</div>
+                <div class="stat-label">En Revisión</div>
+            </div>
+        </div>
+
+        <div class="stat-item stat-active" onclick="filterByStatus('Aceptada')" style="cursor: pointer;">
+            <div class="stat-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <polyline points="9 14 11 16 15 12"></polyline>
+                </svg>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number" id="stat-aceptadas">8</div>
+                <div class="stat-label">Aprobadas</div>
+            </div>
+        </div>
+
+        <div class="stat-item stat-inactive" onclick="filterByStatus('Rechazada')" style="cursor: pointer;">
+            <div class="stat-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="14" y1="14" x2="10" y2="18"></line>
+                    <line x1="10" y1="14" x2="14" y2="18"></line>
+                </svg>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number" id="stat-rechazadas">3</div>
+                <div class="stat-label">Rechazadas</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mensajes -->
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <!-- Filtros -->
+    <div class="search-filter-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+        <div style="grid-column: 1 / -1;">
+            <div class="search-bar">
+                <input type="text" id="filter-petition" placeholder="Buscar por número de petición o usuario..." id="searchInput">
+                <span class="search-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </span>
+            </div>
+        </div>
+
+        <input type="text" id="filter-user" class="filter-dropdown" placeholder="Nombre o correo">
+
+        <select id="filter-status" class="filter-dropdown">
+            <option value="">Todos los estados</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="En revisión">En revisión</option>
+            <option value="Aceptada">Aceptada</option>
+            <option value="Rechazada">Rechazada</option>
+            <option value="Respondida">Respondida</option>
+        </select>
+
+        <input type="date" id="filter-date-from" class="filter-dropdown">
+        <input type="date" id="filter-date-to" class="filter-dropdown">
+    </div>
+
+    <!-- Botones de filtro -->
+    <div class="action-buttons" style="justify-content: flex-start; margin-top: 0;">
+        <button class="btn-primary" id="btn-apply-filters">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            Aplicar Filtros
+        </button>
+        <button class="btn-outline" id="btn-clear-filters">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            Limpiar Filtros
+        </button>
+    </div>
+
+    <!-- Info de actualización -->
+    <div style="text-align: right; color: #7f8c8d; font-size: 13px; margin-bottom: 20px;" id="last-update">
+        Última actualización: hace 2 minutos • <strong id="total-peticiones">73 peticiones</strong>
+    </div>
+
+    <!-- Tabla -->
+    <div class="table-container">
+        <table class="requests-table">
+            <thead>
+                <tr>
+                    <th>ID Petición</th>
+                    <th>Producto</th>
+                    <th>Usuario</th>
+                    <th>Cantidad</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+<tbody id="petitions-tbody">
+
+{% if peticiones %}
+    {% for p in peticiones %}
+        <tr>
+            <td>
+                <strong style="color: #FF4081; font-weight: 600;">
+                    #PET-{{ p.id }}
+                </strong>
+            </td>
+
+            <td>
+                <div class="product-cell">
+                    <div class="product-image">📦</div>
+                    <div class="product-info">
+                        <div class="product-name">{{ p.producto.catalogo.nombre }}</div>
+                        <div class="product-id">SKU: {{ p.producto.sku }}</div>
+                    </div>
+                </div>
+            </td>
+
+            <td>
+                <div class="user-cell">
+                    <div class="user-avatar">
+                        {{ p.usuario.nombre|make_list|first }}{{ p.usuario.apellido|make_list|first }}
+                    </div>
+                    <div class="user-info">
+                        <div class="user-name">{{ p.usuario.nombre }} {{ p.usuario.apellido }}</div>
+                        <div class="user-email">{{ p.usuario.email }}</div>
+                    </div>
+                </div>
+            </td>
+
+            <td>
+                <strong>{{ p.cantidad_solicitada }} unidades</strong>
+            </td>
+
+            <td>{{ p.fecha_peticion|date:"d/m/Y" }}</td>
+
+            <td>
+                {% if p.atendida %}
+                    <span class="status-badge status-active">Aceptada</span>
+                {% else %}
+                    <span class="status-badge status-pending">Pendiente</span>
+                {% endif %}
+            </td>
+
+            <td>
+                <div class="table-actions">
+                    <button class="view-btn" onclick="viewPetition({{ p.id }})">Ver</button>
+
+                    {% if not p.atendida %}
+                        <button class="edit-btn" onclick="approvePetition({{ p.id }})">Aprobar</button>
+                        <button class="delete-btn" onclick="rejectPetition({{ p.id }})">Rechazar</button>
+                    {% endif %}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+{% else %}
+    <tr>
+        <td colspan="7" style="text-align:center; padding:20px;">No hay peticiones registradas.</td>
+    </tr>
+{% endif %}
+
+</tbody>
+
+        </table>
+
+        <!-- Paginación -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 30px; flex-wrap: wrap; gap: 15px;">
+            <div style="color: #7f8c8d; font-size: 14px;" id="pagination-info">
+                Mostrando 3 de 73 peticiones
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="pagination">
+                <button class="btn-outline" style="padding: 10px 16px; font-size: 13px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                    Anterior
+                </button>
+                <button class="btn-primary" style="padding: 10px 16px; font-size: 13px; min-width: 40px;">1</button>
+                <button class="btn-outline" style="padding: 10px 16px; font-size: 13px; min-width: 40px;">2</button>
+                <button class="btn-outline" style="padding: 10px 16px; font-size: 13px; min-width: 40px;">3</button>
+                <button class="btn-outline" style="padding: 10px 16px; font-size: 13px;">
+                    Siguiente
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div id="modal-details" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center;">
+    <div style="background: white; border-radius: 16px; padding: 30px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="color: #2c3e50; margin: 0;">Detalles de la Petición</h2>
+            <button onclick="closeModal()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #7f8c8d;">&times;</button>
+        </div>
+        <div id="modal-body"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/peticiones.js' %}"></script>
+<script>
+function filterByStatus(status) {
+    const statusFilter = document.getElementById('filter-status');
+    if (statusFilter) {
+        statusFilter.value = status;
+        applyFilters();
+    }
+}
+
+function viewPetition(id) {
+    document.getElementById('modal-details').style.display = 'flex';
+    document.getElementById('modal-body').innerHTML = `
+        <p><strong>ID:</strong> ${id}</p>
+        <p><strong>Estado:</strong> Pendiente</p>
+        <p>Detalles de la petición...</p>
+    `;
+}
+
+function closeModal() {
+    document.getElementById('modal-details').style.display = 'none';
+}
+
+function approvePetition(id) {
+    alert('Petición ' + id + ' aprobada');
+}
+
+function rejectPetition(id) {
+    alert('Petición ' + id + ' rechazada');
+}
+
+document.getElementById('btn-apply-filters').addEventListener('click', function() {
+    console.log('Aplicando filtros...');
+});
+
+document.getElementById('btn-clear-filters').addEventListener('click', function() {
+    document.getElementById('filter-petition').value = '';
+    document.getElementById('filter-user').value = '';
+    document.getElementById('filter-status').value = '';
+    document.getElementById('filter-date-from').value = '';
+    document.getElementById('filter-date-to').value = '';
+});
+</script>
+{% endblock %}

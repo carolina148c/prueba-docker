@@ -1,0 +1,36 @@
+{% extends 'admin/base_admin.html' %}
+{% load static %}
+
+{% block content %}
+<div class="contenedor">
+
+    <h1 class="titulo-seccion">Detalle de Devolución</h1>
+
+    <div id="info-devolucion">
+        <p><strong>ID:</strong> {{ id }}</p>
+        <p><strong>Pedido:</strong> <span id="pedido"></span></p>
+        <p><strong>Usuario:</strong> <span id="usuario"></span></p>
+        <p><strong>Estado:</strong> <span id="estado"></span></p>
+        <p><strong>Fecha:</strong> <span id="fecha"></span></p>
+        <p><strong>Motivo:</strong></p>
+        <p id="motivo"></p>
+    </div>
+
+    <h3>Productos devueltos</h3>
+
+    <table class="tabla">
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+            </tr>
+        </thead>
+        <tbody id="items-devolucion"></tbody>
+    </table>
+
+    <div class="acciones">
+        <a href="{% url 'editar_devolucion' id %}" class="btn btn-primario">Editar devolución</a>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+<div class="ver-usuario-container">
+    <div class="modal-overlay" id="verUsuarioModal" style="display: none;" onclick="closeModalOnOverlay(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>Perfil de Usuario</h2>
+                <button class="close-button" onclick="closeModal('verUsuarioModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="verUsuarioBody">
+                <div class="profile-avatar">
+                    <div class="avatar-circle" id="usuarioIniciales"></div>
+                    <div class="profile-name" id="usuarioNombre"></div>
+                    <div class="profile-role" id="usuarioRol"></div>
+                    <div class="status-badge" id="usuarioEstado"></div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">📋 Información Personal</div>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Nombre Completo</div>
+                            <div class="info-value" id="usuarioFullName"></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Correo Electrónico</div>
+                            <div class="info-value" id="usuarioEmail"></div>
+                        </div>
+                        <div class="info-item" id="telefonoItem">
+                            <div class="info-label">Teléfono</div>
+                            <div class="info-value" id="usuarioPhone"></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Miembro Desde</div>
+                            <div class="info-value" id="usuarioDateJoined"></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Último Acceso</div>
+                            <div class="info-value" id="usuarioLastLogin"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section" id="permisosSection" style="display:none;">
+                    <div class="section-title">🔒 Permisos y Accesos</div>
+                    <div class="permissions-grid" id="usuarioPermisos"></div>
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" onclick="closeModal('verUsuarioModal')">Cerrar</button>
+                <button class="btn btn-primary" id="btnEditarUsuario">Editar Usuario</button>
+            </div>
+        </div>
+    </div>
+</div>

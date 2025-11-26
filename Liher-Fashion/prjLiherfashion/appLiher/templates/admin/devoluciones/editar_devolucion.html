@@ -1,0 +1,99 @@
+{% extends "admin/includes/base_admin.html" %}
+{% load static %}
+
+{% block title %}Editar Devolución #{{ devolucion.iddevolucion }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/secciones_admin.css' %}">
+{% endblock %}
+
+{% block header_title %}EDITAR DEVOLUCIÓN #{{ devolucion.iddevolucion }}{% endblock %}
+
+{% block main_content %}
+
+<div class="container">
+
+    <!-- Información principal -->
+    <div class="card">
+        <h2>Información de la devolución</h2>
+
+        <form id="formEditarDevolucion">
+
+            <input type="hidden" id="iddevolucion" value="{{ devolucion.iddevolucion }}">
+
+            <div class="form-grid">
+                <div>
+                    <label>Pedido</label>
+                    <input type="text" value="{{ devolucion.pedido.idpedido }}" disabled>
+                </div>
+
+                <div>
+                    <label>Cliente</label>
+                    <input type="text" value="{{ devolucion.usuario.nombre }} {{ devolucion.usuario.apellido }}" disabled>
+                </div>
+
+                <div>
+                    <label>Estado</label>
+                    <select id="estado" name="estado">
+                        <option value="pendiente" {% if devolucion.estado == "pendiente" %}selected{% endif %}>Pendiente</option>
+                        <option value="aprobada" {% if devolucion.estado == "aprobada" %}selected{% endif %}>Aprobada</option>
+                        <option value="proceso" {% if devolucion.estado == "proceso" %}selected{% endif %}>En Proceso</option>
+                        <option value="rechazada" {% if devolucion.estado == "rechazada" %}selected{% endif %}>Rechazada</option>
+                    </select>
+                </div>
+
+                <div style="grid-column: 1 / -1;">
+                    <label>Motivo</label>
+                    <textarea id="motivo" rows="4">{{ devolucion.motivo }}</textarea>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    <!-- Items de la devolución -->
+    <div class="card">
+        <h2>Productos devueltos</h2>
+
+        <div id="contenedor-items">
+
+            {% for item in items %}
+            <div class="item-devolucion" data-iditem="{{ item.iditem }}" style="margin-bottom:15px;padding:10px;border:1px solid #ddd;border-radius:6px;">
+
+                <label>Producto (ID)</label>
+                <input type="number" class="input-producto" value="{{ item.producto.idproducto }}" disabled>
+
+                <label>Variante (ID)</label>
+                <input type="number" class="input-variante" value="{{ item.variante.idvariante }}" disabled>
+
+                <label>Cantidad</label>
+                <input type="number" class="input-cantidad" value="{{ item.cantidad }}" min="1">
+
+                <label>Monto Item</label>
+                <input type="text" value="{{ item.monto_item }}" disabled>
+
+                <button type="button" class="btnEliminarItem" data-iditem="{{ item.iditem }}"
+                    style="margin-top:5px;background:#e74c3c;color:white;padding:4px 8px;border:none;border-radius:4px;cursor:pointer;">
+                    Eliminar
+                </button>
+            </div>
+            {% endfor %}
+
+        </div>
+
+        <button id="btnAgregarItem" class="btn-primary" style="margin-top:10px;">
+            Agregar Producto
+        </button>
+    </div>
+
+    <!-- Acciones -->
+    <div class="action-buttons" style="justify-content: space-between;">
+        <a href="{% url 'listar_devoluciones' %}" class="btn-outline">Cancelar</a>
+        <button id="btnGuardar" class="btn-primary">Guardar Cambios</button>
+    </div>
+
+</div>
+
+<script src="{% static 'js/editar_devolucion.js' %}"></script>
+
+{% endblock %}

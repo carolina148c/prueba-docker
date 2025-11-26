@@ -1,0 +1,196 @@
+{% extends 'admin/includes/base_admin.html' %}
+{% load static %}
+
+{% block title %}Devoluciones{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/secciones_admin.css' %}">
+{% endblock %}
+
+{% block header_title %}DEVOLUCIONES{% endblock %}
+
+{% block main_content %}
+<div class="container">
+
+    <!-- Estadísticas -->
+    <div class="stats">
+
+        <div class="stat-item inventory-low" data-filter="pendiente" onclick="filterByStatus('pendiente')" style="cursor:pointer;">
+            <div class="stat-icon">
+                <svg width="24" height="24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ stats.pendientes }}</div>
+                <div class="stat-label">Pendientes</div>
+            </div>
+        </div>
+
+        <div class="stat-item stat-active" data-filter="aprobada" onclick="filterByStatus('aprobada')" style="cursor:pointer;">
+            <div class="stat-icon">
+                <svg width="24" height="24"><path d="M22 11.08V12a10 10..."></path></svg>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ stats.aprobadas }}</div>
+                <div class="stat-label">Aprobadas</div>
+            </div>
+        </div>
+
+        <div class="stat-item stat-total" data-filter="proceso" onclick="filterByStatus('proceso')" style="cursor:pointer;">
+            <div class="stat-icon">
+                <svg width="24" height="24"><path d="M21.5 2v6h-6..."></path></svg>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ stats.en_proceso }}</div>
+                <div class="stat-label">En Proceso</div>
+            </div>
+        </div>
+
+        <div class="stat-item stat-inactive" data-filter="rechazada" onclick="filterByStatus('rechazada')" style="cursor:pointer;">
+            <div class="stat-icon">
+                <svg width="24" height="24"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9"...></line></svg>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ stats.rechazadas }}</div>
+                <div class="stat-label">Rechazadas</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Mensajes Django -->
+    {% if messages %}
+    <ul class="messages">
+        {% for message in messages %}
+            <li class="{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    <!-- Filtros -->
+    <div class="search-filter-container" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;">
+        <div style="grid-column:1/-1;">
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Buscar por número de pedido o cliente...">
+                <span class="search-icon"><svg width="20" height="20"><circle cx="11" cy="11" r="8"></circle></svg></span>
+            </div>
+        </div>
+
+        <select class="filter-dropdown" id="statusFilter">
+            <option value="">Todos los estados</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="aprobada">Aprobada</option>
+            <option value="proceso">En Proceso</option>
+            <option value="rechazada">Rechazada</option>
+        </select>
+
+        <input type="text" class="filter-dropdown" id="clientFilter" placeholder="Cliente">
+        <input type="text" class="filter-dropdown" id="orderFilter" placeholder="Nº Pedido">
+        <input type="date" class="filter-dropdown" id="dateFrom">
+        <input type="date" class="filter-dropdown" id="dateTo">
+    </div>
+
+    <!-- Botones -->
+    <div class="action-buttons" style="justify-content:flex-start;margin-top:0;">
+        <button class="btn-primary" id="btn-apply-filters">Aplicar Filtros</button>
+        <button class="btn-outline" id="btn-clear-filters">Limpiar Filtros</button>
+    </div>
+
+    <!-- Contador -->
+    <div style="text-align:right;color:#7f8c8d;font-size:13px;margin-bottom:20px;">
+        Total de devoluciones: <strong>{{ total_devoluciones }}</strong>
+    </div>
+
+    <!-- Tabla -->
+    <div class="table-container">
+        <table class="returns-table">
+            <thead>
+                <tr>
+                    <th># Pedido</th>
+                    <th>Cliente</th>
+                    <th>Fecha</th>
+                    <th>Productos</th>
+                    <th>Estado</th>
+                    <th>Monto</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for devolucion in devoluciones %}
+                <tr>
+
+                    <td><strong style="color:#FF4081;">#{{ devolucion.pedido.idpedido }}</strong></td>
+
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar">{{ devolucion.iniciales }}</div>
+                            <div class="user-info">
+                                <div class="user-name">{{ devolucion.nombre_cliente }}</div>
+                                <div class="user-email">{{ devolucion.email_cliente }}</div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td>{{ devolucion.fecha_solicitud|date:"d/m/Y" }}</td>
+                    <td><strong>{{ devolucion.items.count }} productos</strong></td>
+
+                    <td>
+                        <span class="status-badge status-{{ devolucion.estado }}">
+                            {{ devolucion.get_estado_display }}
+                        </span>
+                    </td>
+
+                    <td><strong>${{ devolucion.monto_total }}</strong></td>
+
+                    <td>
+                        <div class="table-actions">
+                            <a class="view-btn" href="{% url 'detalle_devolucion' devolucion.id %}">Ver</a>
+                            <a class="edit-btn" href="{% url 'editar_devolucion' devolucion.id %}">Editar</a>
+
+                            <form method="POST" action="{% url 'eliminar_devolucion' devolucion.id %}"
+                                onsubmit="return confirm('¿Eliminar devolución?')" style="display:inline;">
+                                {% csrf_token %}
+                                <button class="delete-btn">Eliminar</button>
+                            </form>
+                        </div>
+                    </td>
+
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Paginación -->
+        {% if is_paginated %}
+        <div style="display:flex;justify-content:space-between;margin-top:30px;">
+            <div style="color:#7f8c8d;font-size:14px;">
+                Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+            </div>
+
+            <div style="display:flex;gap:8px;">
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" class="btn-outline">Anterior</a>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if num == page_obj.number %}
+                        <span class="btn-primary">{{ num }}</span>
+                    {% else %}
+                        <a href="?page={{ num }}" class="btn-outline">{{ num }}</a>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="btn-outline">Siguiente</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/listar_devolucion.js' %}"></script>
+{% endblock %}
